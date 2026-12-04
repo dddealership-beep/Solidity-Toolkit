@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Solidity Toolkit</title>
+<style>
+:root{--bg:#f5ebe0;--card:#fbf5ee;--ink:#2b2622;--mut:#6d6258;--acc:#c98a1b;--acc-ink:#fff;--bd:#e0d2c0;--ok:#2e7d4f;--er:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1814;--card:#262019;--ink:#f0e6d8;--mut:#a89a88;--acc:#e0a63a;--acc-ink:#1c1814;--bd:#3a3128;--ok:#6fcf97;--er:#ff8a80}}
+:root[data-theme="dark"]{--bg:#1c1814;--card:#262019;--ink:#f0e6d8;--mut:#a89a88;--acc:#e0a63a;--acc-ink:#1c1814;--bd:#3a3128;--ok:#6fcf97;--er:#ff8a80}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:2rem;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 22px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:10px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+input.m,.m{font-family:ui-monospace,Consolas,monospace;font-size:.92rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row{grid-template-columns:1fr}}
+.out{margin-top:6px;padding:10px 12px;border:1px dashed var(--bd);border-radius:9px;word-break:break-all;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.out b{color:var(--acc)}button.cp{border:1px solid var(--bd);background:transparent;color:var(--ink);border-radius:7px;padding:3px 10px;cursor:pointer;font:inherit;font-size:.8rem;flex:none}
+.er{color:var(--er);min-height:1.3em;font-size:.9rem;margin-top:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{border:1px solid var(--bd);background:var(--bg);color:var(--ink);border-radius:20px;padding:4px 11px;font:inherit;font-size:.82rem;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}h2{margin:22px 0 8px;font-size:1.1rem}h2:first-child{margin-top:0}
+.pane{display:none}.pane.on{display:block}
+footer{margin-top:26px;color:var(--mut);font-size:.82rem}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Solidity Toolkit</h1>
+<p class="s">უფასო ინსტრუმენტები Solidity/EVM დეველოპერებისთვის. ყველაფერი ბრაუზერში ითვლება, მონაცემები არსად იგზავნება.</p>
+<nav id="tabs">
+<button data-t="sel" class="on">Selector / Keccak</button>
+<button data-t="units">ETH ერთეულები</button>
+<button data-t="cheat">Cheatsheet</button>
+</nav>
+
+<section id="sel" class="pane on card">
+<h2>ფუნქციის selector და event topic</h2>
+<label for="sig">ფუნქციის ან event-ის სიგნატურა</label>
+<input id="sig" class="m" value="transfer(address,uint256)" spellcheck="false" autocomplete="off">
+<div class="chips" id="ex"></div>
+<div class="er" id="sigErr"></div>
+<label>Selector (პირველი 4 ბაიტი)</label>
+<div class="out"><span class="m"><b id="selOut"></b></span><button class="cp" data-c="selOut">copy</button></div>
+<label>სრული Keccak-256 (event topic0)</label>
+<div class="out"><span class="m" id="fullOut"></span><button class="cp" data-c="fullOut">copy</button></div>
+<h2>ნებისმიერი ტექსტის ან hex-ის ჰეში</h2>
+<div class="row"><div><label for="mode">ტიპი</label><select id="mode"><option value="text">ტექსტი (UTF-8)</option><option value="hex">Hex (0x...)</option></select></div></div>
+<label for="txt">შეყვანა</label>
+<textarea id="txt" rows="3" class="m" spellcheck="false"></textarea>
+<div class="er" id="txtErr"></div>
+<div class="out"><span class="m" id="txtOut"></span><button class="cp" data-c="txtOut">copy</button></div>
+</section>
+
+<section id="units" class="pane card">
+<h2>ETH ერთეულების კონვერტაცია</h2>
+<div class="row">
+<div><label for="amt">რაოდენობა</label><input id="amt" class="m" value="1.5" inputmode="decimal"></div>
+<div><label for="unit">ერთეული</label><select id="unit"></select></div>
+</div>
+<div class="er" id="unErr"></div>
+<div class="tw"><table><thead><tr><th>ერთეული</th><th>მნიშვნელობა</th></tr></thead><tbody id="unBody"></tbody></table></div>
+</section>
+
+<section id="cheat" class="pane card">
+<h2>ძირითადი ტიპები</h2>
+<div class="tw"><table><tr><th>ტიპი</th><th>აღწერა</th></tr>
+<tr><td class="m">uint256 / int256</td><td>256-ბიტიანი მთელი რიცხვი (uint = uint256)</td></tr>
+<tr><td class="m">address / address payable</td><td>20-ბაიტიანი მისამართი; payable-ს აქვს transfer/send</td></tr>
+<tr><td class="m">bytes32</td><td>ფიქსირებული ზომის ბაიტები, იაფია storage-ში</td></tr>
+<tr><td class="m">string / bytes</td><td>დინამიური ტიპები, ძვირია storage-ში</td></tr>
+<tr><td class="m">mapping(K =&gt; V)</td><td>hash-ტაბლიცა, გასაღებების სია არ ინახება</td></tr>
+<tr><td class="m">struct / enum</td><td>საკუთარი ტიპები</td></tr></table></div>
+<h2>ხილვადობა და მუტაბელურობა</h2>
+<div class="tw"><table><tr><th>სიტყვა</th><th>მნიშვნელობა</th></tr>
+<tr><td class="m">public</td><td>გარედან და შიგნიდან ხელმისაწვდომი</td></tr>
+<tr><td class="m">external</td><td>მხოლოდ გარედან გამოძახება</td></tr>
+<tr><td class="m">internal</td><td>ამ კონტრაქტიდან და მემკვიდრეებიდან</td></tr>
+<tr><td class="m">private</td><td>მხოლოდ ამ კონტრაქტიდან</td></tr>
+<tr><td class="m">view</td><td>კითხულობს state-ს, არ ცვლის</td></tr>
+<tr><td class="m">pure</td><td>არ კითხულობს და არ ცვლის state-ს</td></tr>
+<tr><td class="m">payable</td><td>შეუძლია ETH-ის მიღება</td></tr></table></div>
+<h2>გლობალური ცვლადები</h2>
+<div class="tw"><table><tr><th>სახელი</th><th>აღწერა</th></tr>
+<tr><td class="m">msg.sender</td><td>პირდაპირი გამომძახებელი</td></tr>
+<tr><td class="m">msg.value</td><td>გამოძახებასთან გამოგზავნილი wei</td></tr>
+<tr><td class="m">block.timestamp</td><td>ბლოკის დრო (წამები)</td></tr>
+<tr><td class="m">block.number</td><td>ბლოკის ნომერი</td></tr>
+<tr><td class="m">tx.origin</td><td>ტრანზაქციის დამწყები, ავტორიზაციისთვის არ გამოიყენო</td></tr></table></div>
+<h2>მინიმალური კონტრაქტი</h2>
+<pre class="m" style="overflow-x:auto;background:var(--bg);padding:12px;border-radius:9px;border:1px solid var(--bd)">// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract Counter {
+    uint256 public count;
+    event Incremented(address indexed by, uint256 newCount);
+
+    function increment() external {
+        count += 1;
+        emit Incremented(msg.sender, count);
+    }
+}</pre>
+</section>
+<footer>სასწავლო და საინფორმაციო მიზნით. ინსტრუმენტები არ ანაცვლებს აუდიტს.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+var M=(1n<<64n)-1n,RC=[],ROT=new Array(25).fill(0);
+(function(){var L=1,r,j,rc,b;for(r=0;r<24;r++){rc=0n;for(j=0;j<7;j++){b=L&1;L=(L&0x80)?((L<<1)^0x71)&0xff:(L<<1)&0xff;if(b)rc^=1n<<BigInt((1<<j)-1)}RC.push(rc)}
+var x=1,y=0,t,nx;for(t=0;t<24;t++){ROT[x+5*y]=((t+1)*(t+2)/2)%64;nx=y;y=(2*x+3*y)%5;x=nx}})();
+function rot(v,n){return n?((v<<BigInt(n))|(v>>BigInt(64-n)))&M:v}
+function f(s){var r,x,y,C=[],D,B;for(r=0;r<24;r++){
+for(x=0;x<5;x++)C[x]=s[x]^s[x+5]^s[x+10]^s[x+15]^s[x+20];
+for(x=0;x<5;x++){D=C[(x+4)%5]^rot(C[(x+1)%5],1);for(y=0;y<5;y++)s[x+5*y]^=D}
+B=new Array(25);for(x=0;x<5;x++)for(y=0;y<5;y++)B[y+5*((2*x+3*y)%5)]=rot(s[x+5*y],ROT[x+5*y]);
+for(x=0;x<5;x++)for(y=0;y<5;y++)s[x+5*y]=B[x+5*y]^((~B[(x+1)%5+5*y]&M)&B[(x+2)%5+5*y]);
+s[0]^=RC[r]}}
+function keccak(bytes){var rate=136,n=bytes.length,pl=rate-(n%rate),p=new Uint8Array(n+pl),s=new Array(25).fill(0n),o,i,b,v,out="";
+p.set(bytes);p[n]^=1;p[p.length-1]^=0x80;
+for(o=0;o<p.length;o+=rate){for(i=0;i<17;i++){v=0n;for(b=7;b>=0;b--)v=(v<<8n)|BigInt(p[o+i*8+b]);s[i]^=v}f(s)}
+for(i=0;i<4;i++)for(b=0;b<8;b++)out+=((s[i]>>BigInt(8*b))&0xffn).toString(16).padStart(2,"0");return out}
+function utf8(t){return new TextEncoder().encode(t)}
+function hexBytes(h){h=h.trim().replace(/^0x/i,"");if(h.length%2||/[^0-9a-f]/i.test(h))throw new Error("არასწორი hex");var a=new Uint8Array(h.length/2),i;for(i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a}
+window.__keccak=keccak;
+var $=function(i){return document.getElementById(i)};
+/* tabs */
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){
+document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+document.querySelectorAll(".pane").forEach(function(p){p.classList.toggle("on",p.id===b.dataset.t)})}});
+/* selector */
+var EX=["transfer(address,uint256)","approve(address,uint256)","balanceOf(address)","transferFrom(address,address,uint256)","Transfer(address,address,uint256)","totalSupply()"];
+EX.forEach(function(e){var b=document.createElement("button");b.textContent=e.split("(")[0];b.onclick=function(){$("sig").value=e;sel()};$("ex").appendChild(b)});
+function sel(){var v=$("sig").value.replace(/\s+/g,"");$("sigErr").textContent="";
+if(!/^[A-Za-z_$][\w$]*\(.*\)$/.test(v)){$("selOut").textContent="";$("fullOut").textContent="";$("sigErr").textContent=v?"ფორმატი: name(type1,type2)":"";return}
+var h=keccak(utf8(v));$("selOut").textContent="0x"+h.slice(0,8);$("fullOut").textContent="0x"+h}
+function txt(){$("txtErr").textContent="";var v=$("txt").value;
+try{$("txtOut").textContent=v===""&&$("mode").value==="hex"?"":"0x"+keccak($("mode").value==="hex"?hexBytes(v):utf8(v))}catch(e){$("txtOut").textContent="";$("txtErr").textContent=e.message}}
+$("sig").oninput=sel;$("txt").oninput=txt;$("mode").onchange=txt;sel();txt();
+document.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){var t=$(b.dataset.c).textContent;if(!t)return;
+try{navigator.clipboard.writeText(t).then(function(){b.textContent="✓"},function(){b.textContent="✗"})}catch(e){b.textContent="✗"}
+setTimeout(function(){b.textContent="copy"},1200)}});
+/* units */
+var U=[["wei",0],["kwei",3],["mwei",6],["gwei",9],["szabo",12],["finney",15],["ether",18]];
+U.forEach(function(u){var o=document.createElement("option");o.value=u[1];o.textContent=u[0]+" (10^"+u[1]+")";if(u[0]==="ether")o.selected=true;$("unit").appendChild(o)});
+function fmt(w,d){var s=w.toString();if(!d)return s;s=s.padStart(d+1,"0");var i=s.slice(0,-d),fr=s.slice(-d).replace(/0+$/,"");
+i=i.replace(/\B(?=(\d{3})+(?!\d))/g,",");return fr?i+"."+fr:i}
+function un(){$("unErr").textContent="";var a=$("amt").value.trim().replace(/,/g,""),d=parseInt($("unit").value,10),body=$("unBody");body.innerHTML="";
+if(!/^\d*\.?\d+$|^\d+\.?$/.test(a)){if(a)$("unErr").textContent="შეიყვანე დადებითი რიცხვი";return}
+var p=a.split("."),fr=p[1]||"";if(fr.length>d){$("unErr").textContent="ამ ერთეულისთვის მაქსიმუმ "+d+" ათწილადი";return}
+var wei=BigInt(p[0]||"0")*10n**BigInt(d)+(fr?BigInt(fr.padEnd(d,"0")):0n);
+U.forEach(function(u){var tr=document.createElement("tr"),a1=document.createElement("td"),b1=document.createElement("td");a1.textContent=u[0];b1.className="m";b1.textContent=fmt(wei,u[1]);tr.appendChild(a1);tr.appendChild(b1);body.appendChild(tr)})}
+$("amt").oninput=un;$("unit").onchange=un;un();
+})();
+</script>
+</body>
+</html>
